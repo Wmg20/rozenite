@@ -3,6 +3,7 @@ packages:
   - libs/*
   - apps/*
   - website
+  - my-first-plugin
 
 catalog: {}
 

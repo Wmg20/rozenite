@@ -2,6 +2,8 @@ import type { RspressPlugin } from '@rspress/shared';
 import * as path from 'node:path';
 import { getPluginReferences, getPlugins } from './data-source';
 import { PluginDirectoryReference } from './types';
+import { extractPackageNameFromNpmUrl } from './utils';
+import * as fs from 'node:fs';
 
 const PLUGINS_PER_PAGE = 12;
 
@@ -25,6 +27,21 @@ export const pluginDirectoryPlugin = (): RspressPlugin => {
   return {
     name: 'plugin-directory',
     async extendPageData(pageData) {
+      if (pageData.routePath.startsWith('/plugin-directory/plugins')) {
+        const packageName = pageData.routePath.split('/').pop();
+        if (packageName) {
+          const references = await getPluginsReferences();
+          const reference = references.find(
+            (ref) => extractPackageNameFromNpmUrl(ref.npmUrl) === packageName
+          );
+          if (reference) {
+            const [plugin] = await getPlugins([reference]);
+            pageData.pluginDetails = plugin;
+          }
+        }
+        return;
+      }
+
       if (!pageData.routePath.includes('/plugin-directory')) {
         return;
       }
@@ -85,6 +102,31 @@ export const pluginDirectoryPlugin = (): RspressPlugin => {
             `plugin-directory-page/plugin-directory-page.tsx`
           ),
         });
+      }
+
+      for (const reference of allPluginsReferences) {
+        const packageName = extractPackageNameFromNpmUrl(reference.npmUrl);
+        if (packageName) {
+          const possibleFilePaths = [
+            path.join(
+              __dirname,
+              `../../../../my-first-plugin/details.tsx`
+            ),
+            path.join(
+              __dirname,
+              `../../../../packages/${packageName.replace('@rozenite/','',)}/details.tsx`
+            )
+          ];
+          
+          const filepath = possibleFilePaths.find(fs.existsSync);
+
+          if (filepath) {
+            pages.push({
+              routePath: `/plugin-directory/plugins/${packageName}`,
+              filepath: filepath,
+            });
+          }
+        }
       }
 
       return pages;

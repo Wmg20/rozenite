@@ -3,6 +3,10 @@
   min-width: 0;
 }
 
+.pluginCardLink {
+  text-decoration: none !important;
+}
+
 .pluginCard {
   color: var(--rp-c-text-1);
   border: 1px dashed var(--rp-c-divider);

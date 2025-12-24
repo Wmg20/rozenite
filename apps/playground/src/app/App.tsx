@@ -9,7 +9,7 @@ import { usePerformanceMonitorDevTools } from '@rozenite/performance-monitor-plu
 import { useReactNavigationDevTools } from '@rozenite/react-navigation-plugin';
 import { useTanStackQueryDevTools } from '@rozenite/tanstack-query-plugin';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { mmkvStorages } from './mmkv-storages';
@@ -27,9 +27,25 @@ import { RequestBodyTestScreen } from './screens/RequestBodyTestScreen';
 import { RequireProfilerTestScreen } from './screens/RequireProfilerTestScreen';
 import { store } from './store';
 import { useRequireProfilerDevTools } from '@rozenite/require-profiler-plugin';
+import DeviceInfo from 'react-native-device-info';
+import { useRozenite } from '@rozenite/rozenite-react';
 
 const queryClient = new QueryClient();
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const useDeviceInfo = () => {
+  const rozenite = useRozenite();
+
+  useEffect(() => {
+    const brand = DeviceInfo.getBrand();
+    const model = DeviceInfo.getModel();
+
+    rozenite.sendData({
+      plugin: 'demo-plugin',
+      data: { brand, model },
+    });
+  }, [rozenite]);
+};
 
 const Wrapper = () => {
   useTanStackQueryDevTools(queryClient);
@@ -44,6 +60,7 @@ const Wrapper = () => {
   });
   usePerformanceMonitorDevTools();
   useRequireProfilerDevTools();
+  useDeviceInfo();
 
   return (
     <Stack.Navigator

@@ -55,6 +55,15 @@ const MOCK_PLUGINS: RozenitePluginEntry[] = [
     stars: 67,
     isOfficial: true,
   },
+  {
+    packageName: 'demo-plugin',
+    version: '1.0.0',
+    githubUrl: 'https://github.com/callstackincubator/rozenite/tree/main/my-first-plugin',
+    npmUrl: 'https://www.npmjs.com/package/demo-plugin',
+    description: 'A demo plugin for Rozenite',
+    stars: 0,
+    isOfficial: false,
+  }
 ];
 
 export class MockPluginRepository implements PluginRepository {
